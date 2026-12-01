@@ -933,7 +933,9 @@ setTimeout(function () { var r = document.documentElement, l = document.getEleme
     let rows = b.rows.map(row).join('');
     if (b.me && !b.me.hidden && !b.rows.some(r => r.me)) rows += `<tr class="gap"><td colspan="${today ? 3 : 4}">…</td></tr>` + row({ ...b.me, pseudo: a ? a.pseudo : 'you', me: true });
     const scopeName = S.scope === 'all' ? '' : ' in ' + esc((S.groups.find(g => g.code === S.scope) || {}).name || 'this group');
-    const when = { today: 'today', week: 'this week', month: 'this month', all: 'so far' }[S.period];
+    // the all-time board starts where the server says (it was reset on 1 December 2026)
+    const since = b.from ? new Date(b.from + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }) : '';
+    const when = { today: 'today', week: 'this week', month: 'this month', all: since ? 'since ' + since : 'so far' }[S.period];
     if (!b.rows.length) return `<p class="ct-empty">${S.scope === 'all' ? `Nobody has a score ${when} yet. ` : `Nobody in this group has a score ${when} yet. `}${a ? 'Play today\'s quiz to be the first.' : 'Pick a pseudo and play today\'s quiz to be the first.'}</p>`;
     const you = b.me && b.me.hidden ? `You are hidden from this board (you would be <b>${ordinal(b.me.rank)}</b>).`
       : b.me ? `You are <b>${ordinal(b.me.rank)}</b>${scopeName}.` : a ? `No score of yours ${when}${scopeName}.` : '';
